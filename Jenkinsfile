@@ -30,7 +30,7 @@ pipeline {
                 sh '''
                     rm -rf venv
                     python3 -m venv venv
-		    ./venv/bin/pip install --upgrade pip setuptools wheel
+		    ./venv/bin/pip install --upgrade pip setuptools wheel -i https://pypi.tuna.tsinghua.edu.cn/simple
                     ./venv/bin/pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
                 '''
             }
@@ -88,7 +88,7 @@ pipeline {
 	    }
 	    steps {
 	        sh '''
-	            pip install -r requirements.txt
+	            pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 	            # 启动 uvicorn，监听 0.0.0.0，让容器内浏览器能访问
         	    python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 &
           	    UVICORN_PID=$!
