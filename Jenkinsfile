@@ -30,6 +30,7 @@ pipeline {
                 sh '''
                     rm -rf venv
                     python3 -m venv venv
+		    ./venv/bin/pip install --upgrade pip setuptools wheel
                     ./venv/bin/pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
                 '''
             }

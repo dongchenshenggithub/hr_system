@@ -11,14 +11,33 @@ from tests.config import BROWSER_BASE_URL, APP_BASE_URL
 # from tests.ui.conftest import BROWSER_BASE_URL, HOST_BASE_URL
 from tests.ui.pages.employees_page import EmployeesPage
 from tests.ui.pages.login_page import LoginPage
+from tests.factories import unique_username
 from selenium.webdriver.common.by import By
 
 @pytest.fixture
 def ui_user():
-    """通过真实 HTTP 服务注册一个测试用户，返回用户名密码。"""
-    payload = {"username": "uiuser", "password": "secret123"}
-    requests.post(f"{APP_BASE_URL}/api/auth/register", json=payload)
-    return payload
+    # """通过真实 HTTP 服务注册一个测试用户，返回用户名密码。"""
+    # payload = {"username": "uiuser", "password": "secret123"}
+    # requests.post(f"{APP_BASE_URL}/api/auth/register", json=payload)
+    # return payload
+    session = requests.Session()
+    session.trust_env = False
+    payload = {
+        "username": unique_username("uiuser"),
+        "password": "secret123",
+    }
+    resp = session.post(f"{APP_BASE_URL}/api/auth/register", json=payload)
+    assert resp.status_code == 201, resp.text
+    yield payload
+    # 登录拿 token，删掉用户
+    login = session.post(f"{APP_BASE_URL}/api/auth/login", json=payload)
+    if login.status_code == 200:
+        token = login.json()["access_token"]
+        session.delete(
+            f"{APP_BASE_URL}/api/auth/users/{payload['username']}",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+    session.close()    
 
 @pytest.fixture
 def employees_page(driver, ui_user):
